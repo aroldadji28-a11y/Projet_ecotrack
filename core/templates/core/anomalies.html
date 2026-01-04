@@ -1,0 +1,234 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Anomalies détectées - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-exclamation-triangle text-warning me-2"></i>Anomalies détectées
+    </h2>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary">
+        <i class="fas fa-chart-pie me-2"></i>Voir le tableau de bord
+    </a>
+</div>
+
+<!-- Filtres -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h6 class="mb-0">
+            <i class="fas fa-filter me-2"></i>Filtres
+        </h6>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="type" class="form-label">Type d'anomalie</label>
+                <select name="type" id="type" class="form-select">
+                    <option value="">Tous les types</option>
+                    {% for type in anomaly_types %}
+                        <option value="{{ type }}" {% if current_type == type %}selected{% endif %}>
+                            {% if type == 'montant_extreme' %}Montant extrême
+                            {% elif type == 'anomalie_type' %}Type inhabituel
+                            {% else %}Doublon
+                            {% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="severity" class="form-label">Niveau de sévérité</label>
+                <select name="severity" id="severity" class="form-select">
+                    <option value="">Tous les niveaux</option>
+                    {% for level in severity_levels %}
+                        <option value="{{ level }}" {% if current_severity == level %}selected{% endif %}>
+                            {% if level == 'high' %}Élevée
+                            {% elif level == 'medium' %}Moyenne
+                            {% else %}Basse
+                            {% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-search me-2"></i>Filtrer
+                </button>
+                <a href="{% url 'anomalies_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-redo me-2"></i>Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Statistiques des anomalies -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center border-danger">
+            <div class="card-body">
+                <i class="fas fa-exclamation-circle fa-2x text-danger mb-2"></i>
+                <h4>{{ anomalies|length }}</h4>
+                <p class="mb-0">Total anomalies</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-warning">
+            <div class="card-body">
+                <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                <h4>{% for anomaly in anomalies %}{% if anomaly.severity == 'high' %}1{% endif %}{% endfor %}</h4>
+                <p class="mb-0">Haute sévérité</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-info">
+            <div class="card-body">
+                <i class="fas fa-info-circle fa-2x text-info mb-2"></i>
+                <h4>{% for anomaly in anomalies %}{% if anomaly.severity == 'medium' %}1{% endif %}{% endfor %}</h4>
+                <p class="mb-0">Moyenne sévérité</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-secondary">
+            <div class="card-body">
+                <i class="fas fa-clone fa-2x text-secondary mb-2"></i>
+                <h4>{% for anomaly in anomalies %}{% if anomaly.type == 'doublon' %}1{% endif %}{% endfor %}</h4>
+                <p class="mb-0">Doublons</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des anomalies -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-list me-2"></i>Détail des anomalies
+            {% if current_type or current_severity %}
+                <small class="text-muted">(filtré)</small>
+            {% endif %}
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if anomalies %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Étudiant</th>
+                        <th>Dépense</th>
+                        <th>Date</th>
+                        <th>Raison</th>
+                        <th>Sévérité</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for anomaly in anomalies %}
+                    <tr>
+                        <td>
+                            {% if anomaly.type == 'montant_extreme' %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-arrow-up me-1"></i>Montant extrême
+                                </span>
+                            {% elif anomaly.type == 'anomalie_type' %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-exclamation me-1"></i>Type inhabituel
+                                </span>
+                            {% else %}
+                                <span class="badge bg-info">
+                                    <i class="fas fa-clone me-1"></i>Doublon
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ anomaly.expense.student.nom }}</strong>
+                            <br>
+                            <small class="text-muted">{{ anomaly.expense.student.quartier }}</small>
+                        </td>
+                        <td>
+                            {{ anomaly.expense.type_depense }}
+                            <br>
+                            <strong>{{ anomaly.expense.montant }} FCFA</strong>
+                        </td>
+                        <td>{{ anomaly.expense.date_depense|date:"d/m/Y" }}</td>
+                        <td>
+                            <small>{{ anomaly.reason }}</small>
+                        </td>
+                        <td>
+                            {% if anomaly.severity == 'high' %}
+                                <span class="badge bg-danger">Élevée</span>
+                            {% elif anomaly.severity == 'medium' %}
+                                <span class="badge bg-warning">Moyenne</span>
+                            {% else %}
+                                <span class="badge bg-info">Basse</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'student_edit' anomaly.expense.student.pk %}" class="btn btn-sm btn-outline-primary" title="Voir l'étudiant">
+                                    <i class="fas fa-user"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-warning" title="Marquer comme vérifiée">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+            <h5 class="text-success">Aucune anomalie détectée</h5>
+            <p class="text-muted">
+                {% if current_type or current_severity %}
+                    Aucune anomalie ne correspond aux filtres sélectionnés.
+                {% else %}
+                    Toutes les données semblent cohérentes !
+                {% endif %}
+            </p>
+            {% if current_type or current_severity %}
+                <a href="{% url 'anomalies_list' %}" class="btn btn-primary">
+                    <i class="fas fa-redo me-2"></i>Voir toutes les anomalies
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recommandations -->
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h6 class="mb-0">
+            <i class="fas fa-lightbulb me-2"></i>Recommandations
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Pour les montants extrêmes :</h6>
+                <ul class="small">
+                    <li>Vérifiez si le montant est correct</li>
+                    <li>Confirmez la nature de la dépense</li>
+                    <li>Ajoutez des précisions dans la description</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6>Pour les doublons :</h6>
+                <ul class="small">
+                    <li>Vérifiez s'il s'agit d'une erreur de saisie</li>
+                    <li>Confirmez que les dépenses sont bien distinctes</li>
+                    <li>Mergez les données si nécessaire</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

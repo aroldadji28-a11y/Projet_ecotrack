@@ -1,0 +1,165 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Guide d'utilisation - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">
+                        <i class="fas fa-book me-2"></i>Guide d'utilisation
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h4 class="text-primary mb-3">Bienvenue dans EcoTrack Local</h4>
+                            <p class="text-muted">Ce guide vous aidera à utiliser efficacement l'application de suivi des coûts de vie étudiants.</p>
+                            
+                            <div class="accordion" id="guideAccordion">
+                                <!-- Section 1 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                            <i class="fas fa-home me-2"></i>1. Page d'accueil
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#guideAccordion">
+                                        <div class="accordion-body">
+                                            <p>La page d'accueil vous donne un aperçu général de l'application avec :</p>
+                                            <ul>
+                                                <li>Navigation rapide vers toutes les sections</li>
+                                                <li>Statistiques principales</li>
+                                                <li>Accès direct au questionnaire</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Section 2 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingTwo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                            <i class="fas fa-edit me-2"></i>2. Questionnaire
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#guideAccordion">
+                                        <div class="accordion-body">
+                                            <p>Le questionnaire permet de collecter les informations sur les étudiants :</p>
+                                            <ul>
+                                                <li><strong>Informations personnelles</strong> : Nom, âge, sexe, quartier</li>
+                                                <li><strong>Informations académiques</strong> : Niveau scolaire, type de campus</li>
+                                                <li><strong>Dépenses</strong> : Transport, alimentation, logement, etc.</li>
+                                            </ul>
+                                            <div class="alert alert-info">
+                                                <i class="fas fa-info-circle me-2"></i>
+                                                Remplissez toutes les sections pour obtenir des analyses complètes.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Section 3 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                            <i class="fas fa-chart-bar me-2"></i>3. Tableau de bord
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#guideAccordion">
+                                        <div class="accordion-body">
+                                            <p>Le tableau de bord présente des visualisations interactives :</p>
+                                            <ul>
+                                                <li><strong>Répartition par type</strong> : Barres, lignes, camemberts</li>
+                                                <li><strong>Répartition par quartier</strong> : Comparaison des dépenses par zone</li>
+                                                <li><strong>Évolution temporelle</strong> : Tendances des dépenses</li>
+                                            </ul>
+                                            <div class="alert alert-success">
+                                                <i class="fas fa-lightbulb me-2"></i>
+                                                Utilisez les boutons pour changer le type de graphique.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Section 4 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFour">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour">
+                                            <i class="fas fa-users me-2"></i>4. Liste des étudiants
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#guideAccordion">
+                                        <div class="accordion-body">
+                                            <p>Gérez facilement la liste des étudiants enquêtés :</p>
+                                            <ul>
+                                                <li><strong>Statistiques globales</strong> : Total étudiants, avec dépenses, total dépenses</li>
+                                                <li><strong>Tableau détaillé</strong> : Informations complètes par étudiant</li>
+                                                <li><strong>Actions</strong> : Modifier, supprimer des enregistrements</li>
+                                                <li><strong>Export CSV</strong> : Téléchargez les données pour analyse externe</li>
+                                            </ul>
+                                            <div class="alert alert-warning">
+                                                <i class="fas fa-download me-2"></i>
+                                                Le bouton "Exporter CSV" génère un fichier avec toutes les données.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Section 5 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFive">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive">
+                                            <i class="fas fa-balance-scale me-2"></i>5. Comparaisons
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFive" class="accordion-collapse collapse" data-bs-parent="#guideAccordion">
+                                        <div class="accordion-body">
+                                            <p>Comparez les dépenses selon différents critères :</p>
+                                            <ul>
+                                                <li><strong>Campus vs Environnement</strong> : Analyse des coûts selon le lieu</li>
+                                                <li><strong>Par quartier</strong> : Comparaison zone par zone</li>
+                                                <li><strong>Par niveau scolaire</strong> : Évolution selon les études</li>
+                                                <li><strong>Par type de dépenses</strong> : Répartition des postes budgétaires</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h5 class="text-primary">
+                                        <i class="fas fa-rocket me-2"></i>Pour commencer
+                                    </h5>
+                                    <ol class="small">
+                                        <li><a href="{% url 'questionnaire' %}" class="text-decoration-none">Remplir le questionnaire</a></li>
+                                        <li><a href="{% url 'dashboard' %}" class="text-decoration-none">Voir le tableau de bord</a></li>
+                                        <li><a href="{% url 'student_list' %}" class="text-decoration-none">Gérer les étudiants</a></li>
+                                        <li><a href="{% url 'comparison' %}" class="text-decoration-none">Faire des comparaisons</a></li>
+                                    </ol>
+                                    
+                                    <hr>
+                                    
+                                    <h6 class="text-success">
+                                        <i class="fas fa-keyboard me-2"></i>Raccourcis clavier
+                                    </h6>
+                                    <ul class="small">
+                                        <li><kbd>Ctrl + S</kbd> : Sauvegarder</li>
+                                        <li><kbd>Ctrl + F</kbd> : Rechercher</li>
+                                        <li><kbd>Échap</kbd> : Fermer les modales</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

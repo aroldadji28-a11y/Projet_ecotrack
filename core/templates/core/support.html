@@ -1,0 +1,223 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Documentation - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h2 class="mb-0">
+                        <i class="fas fa-book me-2"></i>Documentation Technique
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="list-group">
+                                <a href="#architecture" class="list-group-item list-group-item-action">
+                                    <i class="fas fa-sitemap me-2"></i>Architecture
+                                </a>
+                                <a href="#models" class="list-group-item list-group-item-action">
+                                    <i class="fas fa-database me-2"></i>Modèles de données
+                                </a>
+                                <a href="#views" class="list-group-item list-group-item-action">
+                                    <i class="fas fa-eye me-2"></i>Vues et URLs
+                                </a>
+                                <a href="#api" class="list-group-item list-group-item-action">
+                                    <i class="fas fa-plug me-2"></i>API Endpoints
+                                </a>
+                                <a href="#deployment" class="list-group-item list-group-item-action">
+                                    <i class="fas fa-server me-2"></i>Déploiement
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-9">
+                            <!-- Architecture -->
+                            <section id="architecture" class="mb-5">
+                                <h3 class="text-primary"><i class="fas fa-sitemap me-2"></i>Architecture de l'application</h3>
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <p>EcoTrack Local est construit avec :</p>
+                                        <ul>
+                                            <li><strong>Framework</strong> : Django 4.x</li>
+                                            <li><strong>Base de données</strong> : SQLite (développement)</li>
+                                            <li><strong>Frontend</strong> : Bootstrap 5 + Font Awesome</li>
+                                            <li><strong>Graphiques</strong> : Chart.js</li>
+                                        </ul>
+                                        
+                                        <h5>Structure des dossiers</h5>
+                                        <pre class="bg-dark text-light p-3 rounded">
+ecotrack/
+├── core/                 # Application principale
+│   ├── models.py         # Modèles de données
+│   ├── views.py          # Logique métier
+│   ├── urls.py           # Routage
+│   └── templates/core/   # Templates HTML
+├── static/               # Fichiers statiques
+└── manage.py            # Gestion Django
+                                        </pre>
+                                    </div>
+                                </div>
+                            </section>
+                            
+                            <!-- Modèles -->
+                            <section id="models" class="mb-5">
+                                <h3 class="text-primary"><i class="fas fa-database me-2"></i>Modèles de données</h3>
+                                
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h5>Student (Étudiant)</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Champ</th>
+                                                    <th>Type</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr><td>nom</td><td>CharField</td><td>Nom complet de l'étudiant</td></tr>
+                                                <tr><td>quartier</td><td>CharField</td><td>Quartier de résidence</td></tr>
+                                                <tr><td>age</td><td>IntegerField</td><td>Âge de l'étudiant</td></tr>
+                                                <tr><td>sexe</td><td>CharField</td><td>Genre (M/F)</td></tr>
+                                                <tr><td>niveau_scolaire</td><td>CharField</td><td>Niveau d'études</td></tr>
+                                                <tr><td>type_campus</td><td>CharField</td><td>Type de campus</td></tr>
+                                                <tr><td>ville</td><td>CharField</td><td>Ville de résidence</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>Expense (Dépense)</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Champ</th>
+                                                    <th>Type</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr><td>student</td><td>ForeignKey</td><td>Référence à l'étudiant</td></tr>
+                                                <tr><td>type_depense</td><td>CharField</td><td>Type de dépense</td></tr>
+                                                <tr><td>montant</td><td>DecimalField</td><td>Montant en FCFA</td></tr>
+                                                <tr><td>date</td><td>DateField</td><td>Date de la dépense</td></tr>
+                                                <tr><td>lieu</td><td>CharField</td><td>Lieu de la dépense</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </section>
+                            
+                            <!-- Vues -->
+                            <section id="views" class="mb-5">
+                                <h3 class="text-primary"><i class="fas fa-eye me-2"></i>Vues principales</h3>
+                                
+                                <div class="card">
+                                    <div class="card-body">
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>URL</th>
+                                                    <th>Vue</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td><code>/</code></td>
+                                                    <td><code>home</code></td>
+                                                    <td>Page d'accueil</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>/questionnaire/</code></td>
+                                                    <td><code>questionnaire</code></td>
+                                                    <td>Formulaire de saisie</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>/dashboard/</code></td>
+                                                    <td><code>dashboard</code></td>
+                                                    <td>Tableau de bord avec graphiques</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>/students/</code></td>
+                                                    <td><code>student_list</code></td>
+                                                    <td>Liste et gestion des étudiants</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>/comparison/</code></td>
+                                                    <td><code>comparison_view</code></td>
+                                                    <td>Analyses comparatives</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </section>
+                            
+                            <!-- API -->
+                            <section id="api" class="mb-5">
+                                <h3 class="text-primary"><i class="fas fa-plug me-2"></i>API Endpoints</h3>
+                                
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Endpoint statistiques</h5>
+                                        <p><code>GET /api/expenses_stats/</code></p>
+                                        <p>Retourne les données statistiques au format JSON pour les graphiques.</p>
+                                        
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Cet endpoint est utilisé par Chart.js pour alimenter les graphiques interactifs.
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            
+                            <!-- Déploiement -->
+                            <section id="deployment" class="mb-5">
+                                <h3 class="text-primary"><i class="fas fa-server me-2"></i>Déploiement</h3>
+                                
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5>Configuration requise</h5>
+                                        <ul>
+                                            <li><strong>Python</strong> : 3.8+</li>
+                                            <li><strong>Django</strong> : 4.x</li>
+                                            <li><strong>Base de données</strong> : SQLite (par défaut)</li>
+                                        </ul>
+                                        
+                                        <h5>Commandes de déploiement</h5>
+                                        <pre class="bg-dark text-light p-3 rounded">
+# Installation des dépendances
+pip install -r requirements.txt
+
+# Migration de la base de données
+python manage.py migrate
+
+# Démarrage du serveur
+python manage.py runserver 0.0.0.0:8000
+
+# Pour la production
+python manage.py collectstatic
+python manage.py runserver 0.0.0.0:8000
+                                        </pre>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

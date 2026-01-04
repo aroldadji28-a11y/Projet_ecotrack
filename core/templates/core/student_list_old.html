@@ -1,0 +1,122 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Liste des étudiants - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-users text-primary me-2"></i>Liste des étudiants enquêtés
+    </h2>
+    <a href="{% url 'student_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+    </a>
+</div>
+
+<!-- Statistiques -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-user-graduate fa-2x text-primary mb-2"></i>
+                <h4>{{ total_students }}</h4>
+                <p class="mb-0">Total étudiants</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-receipt fa-2x text-success mb-2"></i>
+                <h4>{{ student_stats|length }}</h4>
+                <p class="mb-0">Avec dépenses</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-calculator fa-2x text-info mb-2"></i>
+                <h4>{{ total_expenses_count }}</h4>
+                <p class="mb-0">Total dépenses</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des étudiants -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-list me-2"></i>Détail des étudiants
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if student_stats %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Quartier</th>
+                        <th>Âge</th>
+                        <th>Sexe</th>
+                        <th>Niveau</th>
+                        <th>Nb dépenses</th>
+                        <th>Total (FCFA)</th>
+                        <th>Moyenne (FCFA)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in student_stats %}
+                    <tr>
+                        <td>
+                            <strong>{{ stat.student.nom }}</strong>
+                            <br>
+                            <small class="text-muted">{{ stat.student.date_inscription|date:"d/m/Y" }}</small>
+                        </td>
+                        <td>{{ stat.student.quartier }}</td>
+                        <td>{{ stat.student.age }}</td>
+                        <td>
+                            {% if stat.student.sexe == 'M' %}
+                                <span class="badge bg-primary">M</span>
+                            {% else %}
+                                <span class="badge bg-danger">F</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ stat.student.get_niveau_scolaire_display }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ stat.expense_count }}</span>
+                        </td>
+                        <td>
+                            <strong>{{ stat.total_amount|floatformat:0 }}</strong>
+                        </td>
+                        <td>{{ stat.avg_expense|floatformat:0 }}</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'student_edit' stat.student.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'student_delete' stat.student.pk %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-user-slash fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">Aucun étudiant enregistré</h5>
+            <p class="text-muted">Commencez par ajouter des étudiants via le questionnaire.</p>
+            <a href="{% url 'questionnaire' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Ajouter le premier étudiant
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

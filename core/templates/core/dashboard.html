@@ -1,0 +1,697 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Tableau de bord - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-chart-pie text-primary me-2"></i>Tableau de bord
+    </h2>
+    <a href="{% url 'questionnaire' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Ajouter une dépense
+    </a>
+</div>
+
+<!-- Alertes d'anomalies -->
+{% if anomalies %}
+<div class="alert alert-warning alert-dismissible fade show" role="alert">
+    <h6><i class="fas fa-exclamation-triangle me-2"></i>Anomalies détectées ({{ anomalies|length }})</h6>
+    <ul class="mb-0">
+        {% for anomaly in anomalies|slice:":5" %}
+        <li>{{ anomaly.reason }}</li>
+        {% endfor %}
+        {% if anomalies|length > 5 %}
+        <li>... et {{ anomalies|length|add:"-5" }} autres</li>
+        {% endif %}
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<!-- Statistiques générales -->
+<style>
+.stat-card-primary {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    color: white;
+}
+.stat-card-success {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+    color: white;
+}
+.stat-card-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #117a8b 100%);
+    color: white;
+}
+.stat-card-warning {
+    background: linear-gradient(135deg, #ecc44bff 0%, #eadfbfff 100%);
+    color: white;
+}
+</style>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card-primary h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-1">{{ total_expenses }}</h4>
+                        <p class="mb-0 small">Total dépenses</p>
+                    </div>
+                    <div class="text-white-50">
+                        <i class="fas fa-receipt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card-success h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-1">{{ total_amount|floatformat:0 }}</h4>
+                        <p class="mb-0 small">Montant total (FCFA)</p>
+                    </div>
+                    <div class="text-white-50">
+                        <i class="fas fa-money-bill-wave fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card-info h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-1">{% if total_expenses > 0 %}{% widthratio total_amount total_expenses 1 %}{% else %}0{% endif %}</h4>
+                        <p class="mb-0 small">Moyenne par dépense (FCFA)</p>
+                    </div>
+                    <div class="text-white-50">
+                        <i class="fas fa-calculator fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card-warning h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-1">{{ expenses_by_neighborhood|length }}</h4>
+                        <p class="mb-0 small">Quartiers couverts</p>
+                    </div>
+                    <div class="text-white-50">
+                        <i class="fas fa-map-marker-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques avancés -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Répartition par type de dépense
+                </h6>
+            </div>
+            <div class="card-body p-3">
+                <canvas id="typeChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Répartition par quartier
+                </h6>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-light" onclick="changeNeighborhoodChart('pie')" title="Graphique en camembert">
+                        <i class="fas fa-chart-pie"></i>
+                    </button>
+                    <button type="button" class="btn btn-light" onclick="changeNeighborhoodChart('bar')" title="Graphique à barres">
+                        <i class="fas fa-chart-bar"></i>
+                    </button>
+                    <button type="button" class="btn btn-light" onclick="changeNeighborhoodChart('line')" title="Graphique en courbe">
+                        <i class="fas fa-chart-line"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-3">
+                <canvas id="neighborhoodChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Série temporelle avancée -->
+{% if temporal_trends %}
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">
+            <i class="fas fa-chart-line me-2"></i>Évolution temporelle des dépenses
+        </h5>
+    </div>
+    <div class="card-body p-3">
+        <div class="row mb-2">
+            <div class="col-md-3">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-calendar-alt text-primary me-2"></i>
+                    <span class="fw-bold">Période analysée</span>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <div class="d-flex gap-2 flex-wrap">
+                    {% for trend in temporal_trends %}
+                    <span class="badge bg-light text-dark">
+                        {{ trend.year }}-{{ trend.month|floatformat:0|add:"0" }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <canvas id="temporalChart" width="400" height="300"></canvas>
+    </div>
+</div>
+{% endif %}
+
+<!-- Comparaisons quartier vs ville -->
+{% if neighborhood_vs_city %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-city text-primary me-2"></i>Comparaisons Quartier vs Ville
+        </h5>
+    </div>
+    <div class="card-body">
+        {% for city_data in neighborhood_vs_city %}
+        <div class="mb-4">
+            <h6 class="text-primary">{{ city_data.city }}</h6>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h5>Total ville</h5>
+                            <h4 class="text-primary">{{ city_data.city_data.total|floatformat:0 }} FCFA</h4>
+                            <small class="text-muted">{{ city_data.city_data.count }} dépenses</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Quartier</th>
+                                    <th>Total</th>
+                                    <th>% de la ville</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for neighborhood in city_data.neighborhoods %}
+                                <tr>
+                                    <td>{{ neighborhood.student__quartier }}</td>
+                                    <td>{{ neighborhood.total|floatformat:0 }} FCFA</td>
+                                    <td>
+                                        {% if city_data.city_data.total > 0 %}
+                                            {% widthratio neighborhood.total city_data.city_data.total 100 %}
+                                        {% else %}
+                                            0
+                                        {% endif %}%
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Comparaisons entre quartiers -->
+{% if neighborhood_comparisons %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-balance-scale text-primary me-2"></i>Comparaisons entre quartiers
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Quartiers comparés</th>
+                        <th>Différence moyenne</th>
+                        <th>Quartier le plus cher</th>
+                        <th>Significatif</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for comparison in neighborhood_comparisons|slice:":5" %}
+                    <tr>
+                        <td>{{ comparison.neighborhood1 }} vs {{ comparison.neighborhood2 }}</td>
+                        <td>
+                            <span class="badge {% if comparison.avg_diff_pct > 0 %}bg-danger{% else %}bg-success{% endif %}">
+                                {{ comparison.avg_diff_pct|floatformat:1 }}%
+                            </span>
+                        </td>
+                        <td>{{ comparison.higher_cost_neighborhood }}</td>
+                        <td>
+                            {% if comparison.cost_difference_significant %}
+                                <span class="badge bg-warning">Oui</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Non</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Tableaux détaillés -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list text-primary me-2"></i>Dépenses par type
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Type de dépense</th>
+                                <th>Nombre</th>
+                                <th>Total (FCFA)</th>
+                                <th>Moyenne (FCFA)</th>
+                                <th>Max/Min</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in expenses_by_type %}
+                            <tr>
+                                <td>{{ item.type_depense }}</td>
+                                <td>{{ item.count }}</td>
+                                <td>{{ item.total|floatformat:0 }}</td>
+                                <td>{{ item.avg|floatformat:0 }}</td>
+                                <td>
+                                    <small>{{ item.max_amount|floatformat:0 }} / {{ item.min_amount|floatformat:0 }}</small>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">Aucune donnée disponible</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-map text-primary me-2"></i>Dépenses par quartier
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Quartier</th>
+                                <th>Nombre</th>
+                                <th>Total (FCFA)</th>
+                                <th>Moyenne (FCFA)</th>
+                                <th>Écart-type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in avg_by_neighborhood %}
+                            <tr>
+                                <td>{{ item.student__quartier }}</td>
+                                <td>{{ item.count }}</td>
+                                <td>{% widthratio item.avg 1 item.count %}</td>
+                                <td>{{ item.avg|floatformat:0 }}</td>
+                                <td>
+                                    {% if item.std_dev %}
+                                        {{ item.std_dev|floatformat:0 }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">Aucune donnée disponible</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Détail des anomalies -->
+{% if anomalies %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-exclamation-triangle text-warning me-2"></i>Détail des anomalies détectées
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Étudiant</th>
+                        <th>Dépense</th>
+                        <th>Raison</th>
+                        <th>Sévérité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for anomaly in anomalies %}
+                    <tr>
+                        <td>
+                            {% if anomaly.type == 'montant_extreme' %}
+                                <span class="badge bg-danger">Montant extrême</span>
+                            {% elif anomaly.type == 'anomalie_type' %}
+                                <span class="badge bg-warning">Type inhabituel</span>
+                            {% else %}
+                                <span class="badge bg-info">Doublon</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ anomaly.expense.student.nom }}</td>
+                        <td>{{ anomaly.expense.type_depense }} - {{ anomaly.expense.montant }} FCFA</td>
+                        <td>{{ anomaly.reason }}</td>
+                        <td>
+                            {% if anomaly.severity == 'high' %}
+                                <span class="badge bg-danger">Élevée</span>
+                            {% elif anomaly.severity == 'medium' %}
+                                <span class="badge bg-warning">Moyenne</span>
+                            {% else %}
+                                <span class="badge bg-info">Basse</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Configuration globale des graphiques
+    Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    Chart.defaults.plugins.legend.labels.boxWidth = 12;
+    Chart.defaults.plugins.legend.labels.padding = 20;
+    
+    // Variables globales pour les graphiques
+    let neighborhoodChartInstance = null;
+    
+    // Données pour les graphiques de quartier
+    const neighborhoodData = {
+        labels: [{% for item in expenses_by_neighborhood %}'{{ item.student__quartier }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for item in expenses_by_neighborhood %}{{ item.total|floatformat:0 }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.8)',
+                'rgba(54, 162, 235, 0.8)',
+                'rgba(75, 192, 192, 0.8)',
+                'rgba(255, 205, 86, 0.8)',
+                'rgba(153, 102, 255, 0.8)',
+                'rgba(255, 159, 64, 0.8)',
+                'rgba(199, 199, 199, 0.8)',
+                'rgba(83, 102, 255, 0.8)',
+                'rgba(255, 99, 255, 0.8)',
+            ],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    };
+    
+    // Fonction pour changer le type de graphique de quartier
+    window.changeNeighborhoodChart = function(chartType) {
+        const ctx = document.getElementById('neighborhoodChart');
+        if (!ctx) return;
+        
+        // Détruire le graphique existant
+        if (neighborhoodChartInstance) {
+            neighborhoodChartInstance.destroy();
+        }
+        
+        // Configuration selon le type
+        let config = {
+            type: chartType,
+            data: JSON.parse(JSON.stringify(neighborhoodData)),
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                let value = 0;
+                                
+                                // Gérer les différents types de graphiques
+                                if (context.parsed !== undefined) {
+                                    if (context.parsed.y !== undefined) {
+                                        // Pour les graphiques bar et line
+                                        value = context.parsed.y;
+                                    } else {
+                                        // Pour les graphiques pie et doughnut
+                                        value = context.parsed;
+                                    }
+                                }
+                                
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return `${label}: ${value.toLocaleString()} FCFA (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        };
+        
+        // Options spécifiques selon le type
+        if (chartType === 'bar') {
+            config.options.scales = {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Montant (FCFA)'
+                    }
+                }
+            };
+        } else if (chartType === 'line') {
+            config.data.datasets[0].borderColor = 'rgba(75, 192, 192, 1)';
+            config.data.datasets[0].backgroundColor = 'rgba(75, 192, 192, 0.1)';
+            config.data.datasets[0].tension = 0.4;
+            config.data.datasets[0].fill = true;
+            config.data.datasets[0].borderWidth = 3;
+            config.options.scales = {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Montant (FCFA)'
+                    }
+                }
+            };
+        }
+        
+        // Créer le nouveau graphique
+        neighborhoodChartInstance = new Chart(ctx, config);
+    };
+    
+    // Graphique par type de dépense
+    const ctx1 = document.getElementById('typeChart');
+    if (ctx1) {
+        new Chart(ctx1, {
+            type: 'doughnut',
+            data: {
+                labels: [{% for item in expenses_by_type %}'{{ item.type_depense }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+                datasets: [{
+                    data: [{% for item in expenses_by_type %}{{ item.total|floatformat:0 }}{% if not forloop.last %},{% endif %}{% endfor %}],
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.8)',
+                        'rgba(54, 162, 235, 0.8)',
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(255, 205, 86, 0.8)',
+                        'rgba(153, 102, 255, 0.8)',
+                        'rgba(255, 159, 64, 0.8)',
+                        'rgba(199, 199, 199, 0.8)',
+                        'rgba(83, 102, 255, 0.8)',
+                        'rgba(255, 99, 255, 0.8)',
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return `${label}: ${value.toLocaleString()} FCFA (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Initialiser le graphique de quartier par défaut (pie)
+    changeNeighborhoodChart('pie');
+
+{% if temporal_trends %}
+    // Graphique temporel (série temporelle)
+    const ctx3 = document.getElementById('temporalChart');
+    if (ctx3) {
+        new Chart(ctx3, {
+            type: 'line',
+            data: {
+                labels: [{% for item in temporal_trends %}'{{ item.year }}-{{ item.month|floatformat:0|add:"0" }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+                datasets: [{
+                    label: 'Montant total (FCFA)',
+                    data: [{% for item in temporal_trends %}{{ item.total|floatformat:0 }}{% if not forloop.last %},{% endif %}{% endfor %}],
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Montant moyen (FCFA)',
+                    data: [{% for item in temporal_trends %}{{ item.avg|floatformat:0 }}{% if not forloop.last %},{% endif %}{% endfor %}],
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: false,
+                maintainAspectRatio: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Montant (FCFA)',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString() + ' FCFA';
+                            }
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Période',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += context.parsed.y.toLocaleString() + ' FCFA';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+{% endif %}
+});
+</script>
+{% endblock %}

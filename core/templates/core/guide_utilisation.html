@@ -1,0 +1,288 @@
+{% extends 'core/base.html' %}
+
+{% block title %}FAQ - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h2 class="mb-0">
+                        <i class="fas fa-question-circle me-2"></i>Questions Fréquemment Posées
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <!-- FAQ Accordion -->
+                            <div class="accordion" id="faqAccordion">
+                                <!-- Question 1 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq1">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaq1">
+                                            Comment ajouter un nouvel étudiant ?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFaq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>Pour ajouter un nouvel étudiant :</p>
+                                            <ol>
+                                                <li>Allez sur la page <a href="{% url 'questionnaire' %}">Questionnaire</a></li>
+                                                <li>Remplissez toutes les informations personnelles</li>
+                                                <li>Ajoutez les dépenses une par une</li>
+                                                <li>Cliquez sur "Enregistrer" pour sauvegarder</li>
+                                            </ol>
+                                            <div class="alert alert-info">
+                                                <i class="fas fa-info-circle me-2"></i>
+                                                Assurez-vous de remplir tous les champs obligatoires marqués d'un astérisque (*).
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Question 2 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq2">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaq2">
+                                            Comment exporter les données en CSV ?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFaq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>Pour exporter les données des étudiants :</p>
+                                            <ol>
+                                                <li>Allez sur la page <a href="{% url 'student_list' %}">Liste des étudiants</a></li>
+                                                <li>Cliquez sur le bouton vert "Exporter CSV"</li>
+                                                <li>Le fichier <code>etudiants_ecotrack.csv</code> se téléchargera automatiquement</li>
+                                            </ol>
+                                            <div class="alert alert-success">
+                                                <i class="fas fa-download me-2"></i>
+                                                Le fichier CSV contient toutes les informations : nom, quartier, âge, sexe, niveau, dépenses, etc.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Question 3 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq3">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaq3">
+                                            Comment modifier les informations d'un étudiant ?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFaq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>Pour modifier un étudiant existant :</p>
+                                            <ol>
+                                                <li>Allez sur la page <a href="{% url 'student_list' %}">Liste des étudiants</a></li>
+                                                <li>Cherchez l'étudiant dans le tableau</li>
+                                                <li>Cliquez sur l'icône <i class="fas fa-edit"></i> dans la colonne "Actions"</li>
+                                                <li>Modifiez les informations nécessaires</li>
+                                                <li>Cliquez sur "Mettre à jour" pour sauvegarder</li>
+                                            </ol>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Question 4 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq4">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaq4">
+                                            Comment fonctionnent les graphiques du tableau de bord ?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFaq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>Le tableau de bord propose 3 types de graphiques interactifs :</p>
+                                            <ul>
+                                                <li><strong>Répartition par type</strong> : Montre les dépenses par catégorie (transport, alimentation, etc.)</li>
+                                                <li><strong>Répartition par quartier</strong> : Compare les dépenses selon les zones géographiques</li>
+                                                <li><strong>Évolution temporelle</strong> : Affiche les tendances des dépenses dans le temps</li>
+                                            </ul>
+                                            <p><strong>Changer le type de graphique :</strong></p>
+                                            <ul>
+                                                <li>Cliquez sur les boutons sous chaque graphique</li>
+                                                <li>Choisissez entre : Barres, Ligne, Camembert</li>
+                                                <li>Le graphique se met à jour automatiquement</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Question 5 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq5">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaq5">
+                                            Que signifie "Total dépenses" dans la liste des étudiants ?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFaq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>Le "Total dépenses" représente la somme de toutes les dépenses enregistrées pour tous les étudiants.</p>
+                                            <ul>
+                                                <li>Ce chiffre inclut <strong>toutes les catégories</strong> de dépenses</li>
+                                                <li>Il est calculé en <strong>temps réel</strong> lorsque vous accédez à la page</li>
+                                                <li>Le montant est affiché en <strong>FCFA</strong> (Francs CFA)</li>
+                                            </ul>
+                                            <div class="alert alert-warning">
+                                                <i class="fas fa-calculator me-2"></i>
+                                                Si le chiffre vous semble incorrect, vérifiez que toutes les dépenses ont été correctement enregistrées.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Question 6 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq6">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaq6">
+                                            Comment faire des comparaisons entre campus ?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFaq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>Pour comparer les dépenses selon différents critères :</p>
+                                            <ol>
+                                                <li>Allez sur la page <a href="{% url 'comparison' %}">Comparaisons</a></li>
+                                                <li>Choisissez le type de comparaison souhaité</li>
+                                                <li>Sélectionnez les filtres (quartier, niveau, type de campus)</li>
+                                                <li>Cliquez sur "Générer la comparaison"</li>
+                                            </ol>
+                                            <p>Les comparaisons disponibles :</p>
+                                            <ul>
+                                                <li>Campus vs Environnement</li>
+                                                <li>Par quartier</li>
+                                                <li>Par niveau scolaire</li>
+                                                <li>Par type de dépenses</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Question 7 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq7">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaq7">
+                                            Les données sont-elles sauvegardées automatiquement ?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFaq7" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p><strong>Oui</strong>, les données sont sauvegardées automatiquement :</p>
+                                            <ul>
+                                                <li>Lorsque vous remplissez le questionnaire et cliquez sur "Enregistrer"</li>
+                                                <li>Lorsque vous modifiez un étudiant existant</li>
+                                                <li>Lorsque vous ajoutez ou modifiez une dépense</li>
+                                            </ul>
+                                            <div class="alert alert-success">
+                                                <i class="fas fa-shield-alt me-2"></i>
+                                                Vos données sont stockées en toute sécurité dans la base de données locale de l'application.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Question 8 -->
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq8">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaq8">
+                                            Comment supprimer un étudiant ou une dépense ?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFaq8" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p><strong>Pour supprimer un étudiant :</strong></p>
+                                            <ol>
+                                                <li>Allez sur la page <a href="{% url 'student_list' %}">Liste des étudiants</a></li>
+                                                <li>Cliquez sur l'icône <i class="fas fa-trash"></i> dans la colonne "Actions"</li>
+                                                <li>Confirmez la suppression dans la fenêtre de dialogue</li>
+                                            </ol>
+                                            <p><strong>Attention :</strong> Supprimer un étudiant supprime également toutes ses dépenses associées.</p>
+                                            
+                                            <hr>
+                                            
+                                            <p><strong>Pour supprimer une dépense spécifique :</strong></p>
+                                            <ol>
+                                                <li>Modifiez l'étudiant concerné</li>
+                                                <li>Dans la section des dépenses, cliquez sur l'icône <i class="fas fa-trash"></i></li>
+                                                <li>Confirmez la suppression</li>
+                                            </ol>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <!-- Recherche rapide -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h6><i class="fas fa-search me-2"></i>Recherche rapide</h6>
+                                </div>
+                                <div class="card-body">
+                                    <input type="text" class="form-control" placeholder="Rechercher une réponse..." id="faqSearch">
+                                    <small class="text-muted">Tapez un mot-clé pour trouver des réponses</small>
+                                </div>
+                            </div>
+                            
+                            <!-- Catégories -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h6><i class="fas fa-tags me-2"></i>Catégories</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="list-group list-group-flush">
+                                        <a href="#" class="list-group-item list-group-item-action">
+                                            <i class="fas fa-user me-2"></i>Gestion des étudiants
+                                        </a>
+                                        <a href="#" class="list-group-item list-group-item-action">
+                                            <i class="fas fa-chart-bar me-2"></i>Graphiques et statistiques
+                                        </a>
+                                        <a href="#" class="list-group-item list-group-item-action">
+                                            <i class="fas fa-download me-2"></i>Export et sauvegarde
+                                        </a>
+                                        <a href="#" class="list-group-item list-group-item-action">
+                                            <i class="fas fa-cog me-2"></i>Configuration technique
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Contact support -->
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h6><i class="fas fa-headset me-2"></i>Besoin d'aide ?</h6>
+                                </div>
+                                <div class="card-body text-center">
+                                    <p class="mb-3">Vous ne trouvez pas votre réponse ?</p>
+                                    <a href="{% url 'support' %}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-envelope me-2"></i>Contacter le support
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Script de recherche FAQ
+document.getElementById('faqSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const accordionItems = document.querySelectorAll('.accordion-item');
+    
+    accordionItems.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        if (text.includes(searchTerm)) {
+            item.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

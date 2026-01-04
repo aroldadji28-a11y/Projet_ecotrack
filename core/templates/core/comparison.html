@@ -1,0 +1,295 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Comparaisons - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-balance-scale text-primary me-2"></i>Comparaisons
+    </h2>
+    <div class="d-flex gap-2">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-chart-pie me-1"></i>Tableau de bord
+        </a>
+        {% if comparison_data %}
+        <a href="?export=csv" class="btn btn-success">
+            <i class="fas fa-download me-1"></i>Exporter CSV
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filtres de comparaison -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-filter text-primary me-2"></i>Filtres de comparaison
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="type" class="form-label">Type de comparaison</label>
+                <select name="type" id="type" class="form-select" onchange="this.form.submit()">
+                    <option value="quartier" {% if comparison_type == 'quartier' %}selected{% endif %}>
+                        Par quartier
+                    </option>
+                    <option value="ville" {% if comparison_type == 'ville' %}selected{% endif %}>
+                        Par ville
+                    </option>
+                    <option value="campus" {% if comparison_type == 'campus' %}selected{% endif %}>
+                        Par type de campus
+                    </option>
+                </select>
+            </div>
+            
+            {% if comparison_type == 'quartier' %}
+            <div class="col-md-8">
+                <label for="neighborhoods" class="form-label">Quartiers à comparer</label>
+                <select name="neighborhoods" id="neighborhoods" class="form-select" multiple>
+                    {% for neighborhood in neighborhoods %}
+                        <option value="{{ neighborhood }}" 
+                                {% if neighborhood in selected_neighborhoods %}selected{% endif %}>
+                            {{ neighborhood }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <small class="form-text">Maintenez Ctrl pour sélectionner plusieurs quartiers</small>
+            </div>
+            {% endif %}
+            
+            {% if comparison_type == 'ville' %}
+            <div class="col-md-8">
+                <label for="villes" class="form-label">Villes à comparer</label>
+                <select name="villes" id="villes" class="form-select" multiple>
+                    {% for ville in villes %}
+                        <option value="{{ ville }}" 
+                                {% if ville in selected_villes %}selected{% endif %}>
+                            {{ ville }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <small class="form-text">Maintenez Ctrl pour sélectionner plusieurs villes</small>
+            </div>
+            {% endif %}
+            
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search me-1"></i>Appliquer les filtres
+                </button>
+                <a href="{% url 'comparison' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-redo me-1"></i>Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Résultats de comparaison -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-chart-bar text-primary me-2"></i>
+            Résultats de comparaison 
+            {% if total_comparisons > 0 %}
+                ({{ total_comparisons }} résultat{{ total_comparisons|pluralize }})
+            {% endif %}
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if comparison_data %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Type</th>
+                        <th>Nb dépenses</th>
+                        <th>Moyenne (FCFA)</th>
+                        <th>Total (FCFA)</th>
+                        <th>Écart-type</th>
+                        <th>Min (FCFA)</th>
+                        <th>Max (FCFA)</th>
+                        <th>Nb étudiants</th>
+                        <th>Indicateurs</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in comparison_data %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.name }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ item.type }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary">{{ item.count }}</span>
+                        </td>
+                        <td>
+                            <strong>{{ item.avg_amount|floatformat:0 }}</strong>
+                        </td>
+                        <td>
+                            <strong>{{ item.total_amount|floatformat:0 }}</strong>
+                        </td>
+                        <td>
+                            {% if item.std_dev > 0 %}
+                                <span class="text-warning">{{ item.std_dev|floatformat:0 }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.min_amount|floatformat:0 }}</td>
+                        <td>{{ item.max_amount|floatformat:0 }}</td>
+                        <td>{{ item.students_count }}</td>
+                        <td>
+                            {% if item.avg_amount > 0 %}
+                                {% widthratio item.std_dev item.avg_amount 100 as widthratio_result %}
+                                {% if widthratio_result > 20 %}
+                                    <span class="badge bg-danger">Forte variance</span>
+                                {% elif widthratio_result > 10 %}
+                                    <span class="badge bg-warning">Moyenne variance</span>
+                                {% else %}
+                                    <span class="badge bg-success">Faible variance</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary">Aucune donnée</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Graphique de comparaison -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Comparaison des montants moyens</h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="comparisonChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Répartition par nombre de dépenses</h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="countChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">Aucune donnée à comparer</h5>
+            <p class="text-muted">
+                Commencez par ajouter des données via le questionnaire pour voir les comparaisons.
+            </p>
+            <a href="{% url 'questionnaire' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Ajouter des données
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Guide d'interprétation -->
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h6 class="mb-0">
+            <i class="fas fa-info-circle me-2"></i>Guide d'interprétation
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Indicateurs de variance</h6>
+                <ul class="small">
+                    <li><span class="badge bg-success">Faible variance</span> : Données homogènes, dépenses similaires</li>
+                    <li><span class="badge bg-warning">Moyenne variance</span> : Certaines variations notables</li>
+                    <li><span class="badge bg-danger">Forte variance</span> : Grandes disparités dans les dépenses</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6>Exigences du projet</h6>
+                <ul class="small">
+                    <li>Minimum 15 entrées par étudiant</li>
+                    <li>Collecte dans au moins 2 quartiers</li>
+                    <li>Minimum 3 photos justificatives</li>
+                    <li>1 anomalie réelle expliquée</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if comparison_data %}
+<script>
+// Graphique de comparaison des montants moyens
+const ctx1 = document.getElementById('comparisonChart').getContext('2d');
+const comparisonChart = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+        labels: [{% for item in comparison_data %}'{{ item.name }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Montant moyen (FCFA)',
+            data: [{% for item in comparison_data %}{{ item.avg_amount|floatformat:0 }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: 'rgba(54, 162, 235, 0.8)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Montant (FCFA)'
+                }
+            }
+        }
+    }
+});
+
+// Graphique de répartition par nombre de dépenses
+const ctx2 = document.getElementById('countChart').getContext('2d');
+const countChart = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+        labels: [{% for item in comparison_data %}'{{ item.name }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for item in comparison_data %}{{ item.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.8)',
+                'rgba(54, 162, 235, 0.8)',
+                'rgba(75, 192, 192, 0.8)',
+                'rgba(255, 205, 86, 0.8)',
+                'rgba(153, 102, 255, 0.8)',
+                'rgba(255, 159, 64, 0.8)'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

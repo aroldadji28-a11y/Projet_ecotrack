@@ -1,0 +1,143 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Journal de terrain - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-book text-primary me-2"></i>Journal de terrain
+    </h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addJournalModal">
+        <i class="fas fa-plus me-2"></i>Ajouter une entrée
+    </button>
+</div>
+
+<!-- Modal pour ajouter une entrée -->
+<div class="modal fade" id="addJournalModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-pen me-2"></i>Nouvelle entrée de journal
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.contenu.id_for_label }}" class="form-label">
+                            Contenu du journal <span class="text-danger">*</span>
+                        </label>
+                        {{ form.contenu }}
+                        {% if form.contenu.errors %}
+                            <div class="text-danger small">{{ form.contenu.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.observations.id_for_label }}" class="form-label">
+                            Observations supplémentaires
+                        </label>
+                        {{ form.observations }}
+                        {% if form.observations.errors %}
+                            <div class="text-danger small">{{ form.observations.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des entrées du journal -->
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        {% for journal in journals %}
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0">
+                        <i class="fas fa-user-circle text-primary me-2"></i>
+                        {{ journal.student.nom }}
+                    </h6>
+                    <small class="text-muted">
+                        <i class="fas fa-calendar me-1"></i>{{ journal.date_entree|date:"d F Y" }}
+                    </small>
+                </div>
+                <div>
+                    <span class="badge bg-info">Journal #{{ forloop.counter }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="text-primary">Contenu :</h6>
+                    <p class="card-text">{{ journal.contenu|linebreaks }}</p>
+                </div>
+                {% if journal.observations %}
+                <div class="mb-3">
+                    <h6 class="text-secondary">Observations supplémentaires :</h6>
+                    <p class="card-text text-muted">{{ journal.observations|linebreaks }}</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer text-muted">
+                <small>
+                    <i class="fas fa-clock me-1"></i>
+                    Ajouté le {{ journal.date_entree|date:"d/m/Y H:i" }}
+                </small>
+            </div>
+        </div>
+        {% empty %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Aucune entrée de journal</h5>
+                <p class="text-muted">Commencez à documenter vos observations de terrain.</p>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addJournalModal">
+                    <i class="fas fa-plus me-2"></i>Ajouter la première entrée
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Guide d'utilisation du journal -->
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h6 class="mb-0">
+            <i class="fas fa-lightbulb me-2"></i>Guide d'utilisation du journal de terrain
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Quoi documenter ?</h6>
+                <ul class="small">
+                    <li>Observations sur les coûts de vie locaux</li>
+                    <li>Comparaisons entre quartiers</li>
+                    <li>Anomalies ou dépenses inhabituelles</li>
+                    <li>Tendances et patterns observés</li>
+                    <li>Difficultés rencontrées lors de la collecte</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6>Bonnes pratiques :</h6>
+                <ul class="small">
+                    <li>Soyez précis et factuel</li>
+                    <li>Incluez des dates et lieux spécifiques</li>
+                    <li>Notez le contexte économique local</li>
+                    <li>Documentez les variations saisonnières</li>
+                    <li>Conservez un ton objectif et professionnel</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

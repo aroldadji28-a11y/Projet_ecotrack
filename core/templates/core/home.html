@@ -1,0 +1,190 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Accueil - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-4">
+            <i class="fas fa-chart-line me-3"></i>EcoTrack Local
+        </h1>
+        <p class="lead mb-4">Système participatif de suivi des coûts de vie étudiants</p>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <p class="mb-4">
+                    Collectez, analysez et visualisez les données sur les dépenses des étudiants 
+                    pour mieux comprendre l'impact économique de l'environnement immédiat sur leur coût de vie.
+                </p>
+               
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-4">
+        <div class="stat-card">
+            <i class="fas fa-users fa-3x mb-3"></i>
+            <h3>{{ total_students }}</h3>
+            <p class="mb-0">Étudiants participants</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="stat-card">
+            <i class="fas fa-receipt fa-3x mb-3"></i>
+            <h3>{{ total_expenses }}</h3>
+            <p class="mb-0">Dépenses enregistrées</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="stat-card">
+            <i class="fas fa-money-bill-wave fa-3x mb-3"></i>
+            <h3>{{ total_amount|floatformat:0 }} FCFA</h3>
+            <p class="mb-0">Montant total collecté</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-bullseye text-primary me-2"></i>Objectifs du projet
+                </h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Conception d'une application web dynamique
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Modélisation et gestion de base de données
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Validation et nettoyage des données
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Visualisation économique des informations
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Analyse comparative campus vs environnement
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-cogs text-primary me-2"></i>Fonctionnalités principales
+                </h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-clipboard-list text-info me-2"></i>
+                        Questionnaire de saisie ergonomique
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-database text-info me-2"></i>
+                        Stockage et préparation des données
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-chart-pie text-info me-2"></i>
+                        Tableau de bord avec visualisations
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-book text-info me-2"></i>
+                        Journal de terrain intégré
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-question-circle text-info me-2"></i>
+                        Guide d'utilisation complet
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accès rapide aux fonctionnalités -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-rocket text-primary me-2"></i>Accès rapide
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <a href="{% url 'questionnaire' %}" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                    <i class="fas fa-plus-circle fa-2x mb-2"></i>
+                    Nouvelle saisie
+                </a>
+            </div>
+            <div class="col-md-3 mb-3">
+                <a href="{% url 'student_list' %}" class="btn btn-outline-success w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                    <i class="fas fa-users fa-2x mb-2"></i>
+                    Gérer les étudiants
+                </a>
+            </div>
+            <div class="col-md-3 mb-3">
+                <a href="{% url 'comparison' %}" class="btn btn-outline-warning w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                    <i class="fas fa-balance-scale fa-2x mb-2"></i>
+                    Comparaisons
+                </a>
+            </div>
+            <div class="col-md-3 mb-3">
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-info w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                    <i class="fas fa-chart-bar fa-2x mb-2"></i>
+                    Statistiques
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liens vers fonctionnalités avancées -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>Anomalies détectées
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Consultez la page dédiée pour voir toutes les anomalies détectées.
+                </p>
+                <a href="{% url 'anomalies_list' %}" class="btn btn-warning btn-sm">
+                    <i class="fas fa-search me-2"></i>Vérifier les anomalies
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-tasks text-info me-2"></i>Exigences minimales
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="small mb-0">
+                    <li>Minimum 15 entrées par étudiant</li>
+                    <li>Collecte dans au moins 2 quartiers</li>
+                    <li>Minimum 3 photos justificatives</li>
+                    <li>1 anomalie réelle expliquée</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

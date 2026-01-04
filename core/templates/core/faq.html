@@ -1,0 +1,193 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Support - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h2 class="mb-0">
+                        <i class="fas fa-headset me-2"></i>Support Technique
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h4 class="mb-4">Comment pouvons-nous vous aider ?</h4>
+                            
+                            <!-- Options de support -->
+                            <div class="row mb-4">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card h-100 border-primary">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-envelope fa-3x text-primary mb-3"></i>
+                                            <h5>Support par Email</h5>
+                                            <p class="text-muted">Pour toute question technique ou suggestion</p>
+                                            <a href="mailto:aroldaji28@gmail.com" class="btn btn-primary">
+                                                <i class="fas fa-paper-plane me-2"></i>Envoyer un email
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <div class="card h-100 border-success">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-phone fa-3x text-success mb-3"></i>
+                                            <h5>Support Téléphonique</h5>
+                                            <p class="text-muted">Pour assistance immédiate</p>
+                                            <a href="tel:+237697372944" class="btn btn-success">
+                                                <i class="fas fa-phone me-2"></i>Appeler
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Formulaire de contact -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-comment-dots me-2"></i>Formulaire de contact</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">Nom complet</label>
+                                                <input type="text" class="form-control" placeholder="Votre nom">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">Email</label>
+                                                <input type="email" class="form-control" placeholder="votre@email.com">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Sujet</label>
+                                            <select class="form-select">
+                                                <option>Choisissez un sujet...</option>
+                                                <option>Problème technique</option>
+                                                <option>Suggestion d'amélioration</option>
+                                                <option>Question sur l'utilisation</option>
+                                                <option>Autre</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Message</label>
+                                            <textarea class="form-control" rows="5" placeholder="Décrivez votre demande..."></textarea>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Priorité</label>
+                                            <div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="priority" id="low">
+                                                    <label class="form-check-label" for="low">
+                                                        <span class="badge bg-success">Basse</span>
+                                                    </label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="priority" id="medium" checked>
+                                                    <label class="form-check-label" for="medium">
+                                                        <span class="badge bg-warning">Moyenne</span>
+                                                    </label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="priority" id="high">
+                                                    <label class="form-check-label" for="high">
+                                                        <span class="badge bg-danger">Haute</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-paper-plane me-2"></i>Envoyer la demande
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <!-- Informations de contact -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h6><i class="fas fa-info-circle me-2"></i>Informations de contact</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <i class="fas fa-envelope text-primary me-2"></i>
+                                        <strong>Email :</strong><br>
+                                        <a href="mailto:aroldaji28@gmail.com">aroldaji28@gmail.com</a>
+                                    </div>
+                                    <div class="mb-3">
+                                        <i class="fas fa-phone text-success me-2"></i>
+                                        <strong>Téléphone :</strong><br>
+                                        <a href="tel:+237697372944">+237 697 37 29 44</a>
+                                    </div>
+                                    <div class="mb-3">
+                                        <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                        <strong>Localisation :</strong><br>
+                                        ISSEA - Institut Sous-régional<br>
+                                        de Statistique et d'Économie Appliquée
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Horaires -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h6><i class="fas fa-clock me-2"></i>Horaires de support</h6>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td>Lundi - Vendredi</td>
+                                            <td><strong>08:00 - 18:00</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Samedi</td>
+                                            <td><strong>09:00 - 14:00</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Dimanche</td>
+                                            <td class="text-muted">Fermé</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <!-- Temps de réponse -->
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h6><i class="fas fa-hourglass-half me-2"></i>Temps de réponse</h6>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <span class="badge bg-success">Email</span>
+                                            <small class="d-block">Moins de 24h</small>
+                                        </li>
+                                        <li class="mb-2">
+                                            <span class="badge bg-warning">Téléphone</span>
+                                            <small class="d-block">Immédiat (horaires d'ouverture)</small>
+                                        </li>
+                                        <li>
+                                            <span class="badge bg-info">Formulaire</span>
+                                            <small class="d-block">Moins de 48h</small>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
